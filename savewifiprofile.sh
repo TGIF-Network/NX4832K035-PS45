@@ -19,6 +19,10 @@ dirn=/home/pi-star/TGIFSpot/profiles/wifiprofiles.ini
 essid=$(echo "$2" | tr -d '"')
 password=$(echo "$3" | tr -d '"')
 priority=$(echo "$4" | tr -d '"')
+idstr=$(echo "$5" | tr -d '"')
+
+printf "$essid|$password|$priority|$idstr" > /home/pi-star/test.log
+
 n0="$1"
 n4="$4"
 
@@ -28,15 +32,12 @@ if [ -z "$4" ]; then
 else
 	pri=$(echo $(( n4 )))
 #	echo "$pri"
-fi
-#printf "$2|$3|$4|None\n" >> /home/pi-star/wifitest.txt
 
-#printf "$essid|$password|$pri|None\n" >> /home/pi-star/wifitest.txt
 
 	sudo sed -i '/^\[/h;G;/Profile'"$1"'/s/\(ssid=\).*/\1'"$essid"'/m;P;d' $dirn     
 	sudo sed -i '/^\[/h;G;/Profile'"$1"'/s/\(password=\).*/\1'"$password"'/m;P;d' $dirn     
 	sudo sed -i '/^\[/h;G;/Profile'"$1"'/s/\(priority=\).*/\1'"$pri"'/m;P;d' $dirn     
-	sudo sed -i '/^\[/h;G;/Profile'"$1"'/s/\(id_str=\).*/\1None/m;P;d' $dirn     
+	sudo sed -i '/^\[/h;G;/Profile'"$1"'/s/\(id_str=\).*/\1'"$idstr"'/m;P;d' $dirn     
 
 #printf "$essid|$password|$pri|None\n" >> /home/pi-star/wifitest.txt
 

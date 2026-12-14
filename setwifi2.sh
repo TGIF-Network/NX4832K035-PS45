@@ -1,116 +1,111 @@
 #!/bin/sh
 ##############################################################
-# Support for Nextion Screen to create basic wpa_supplicant  #
-# file in /home/pi-star/TGIFSpot.                             #
-#                                                            #
-# $1 is ssid and $2 is pre-shared key.                       #
-# If $1 does not exist then will return hostname for AP mode #
-# If $2 does not exist then will return default raspberry    #
+# setwifi2.sh                                                #
+# Build /etc/wpa_supplicant/wpa_supplicant.conf from the     #
+# profiles in /home/pi-star/TGIFSpot/profiles/wifiprofiles.ini
+# Sections [Profile0]..[Profile4], keys:                     #
+#   ssid, password, priority, id_str                         #
+# Profiles with no ssid are skipped.                         #
+# Profiles with no password are written as open networks.    #
 #                                                            #
 # KF6S                                            07-04-2019 #
 ##############################################################
 
-WPA_FILE="/etc/wpa_supplicant/wpa_supplicant.conf"
+INI="/home/pi-star/TGIFSpot/profiles/wifiprofiles.ini"
+#WPA_FILE="/etc/wpa_supplicant/wpa_supplicant.conf"
+WPA_FILE="/home/pi-star/TGIFSpot/profiles/wpa_supplicant.conf"
 
-# Check if script is run with root privileges
-if [ "$EUID" -ne 0 ]; then
+TMP_FILE="${WPA_FILE}.new"
+
+# Must be root (works in dash and bash)
+if [ "$(id -u)" -ne 0 ]; then
     echo "Please run this script as root (using sudo)"
     exit 1
 fi
-#echo "Starting"
-sudo mount -o remount,rw /
-sleep 1s
-dirn="/home/pi-star/TGIFSpot/profiles/wifiprofiles.ini"
 
-m11=$(sed -nr "/^\[Profile0\]/ { :l /^ssid[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m12=$(sed -nr "/^\[Profile0\]/ { :l /^password[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m13=$(sed -nr "/^\[Profile0\]/ { :l /^priority[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m14=$(sed -nr "/^\[Profile0\]/ { :l /^id_str[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-#echo "$m11"
-m21=$(sed -nr "/^\[Profile1\]/ { :l /^ssid[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m22=$(sed -nr "/^\[Profile1\]/ { :l /^password[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m23=$(sed -nr "/^\[Profile1\]/ { :l /^priority[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m24=$(sed -nr "/^\[Profile1\]/ { :l /^id_str[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-
-m31=$(sed -nr "/^\[Profile2\]/ { :l /^ssid[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m32=$(sed -nr "/^\[Profile2\]/ { :l /^password[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m33=$(sed -nr "/^\[Profile2\]/ { :l /^priority[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m34=$(sed -nr "/^\[Profile2\]/ { :l /^id_str[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-
-m41=$(sed -nr "/^\[Profile3\]/ { :l /^ssid[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m42=$(sed -nr "/^\[Profile3\]/ { :l /^password[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m43=$(sed -nr "/^\[Profile3\]/ { :l /^priority[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m44=$(sed -nr "/^\[Profile3\]/ { :l /^id_str[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-
-#echo "$m11"
-
-m51=$(sed -nr "/^\[Profile4\]/ { :l /^ssid[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m52=$(sed -nr "/^\[Profile4\]/ { :l /^password[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m53=$(sed -nr "/^\[Profile4\]/ { :l /^priority[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-m54=$(sed -nr "/^\[Profile4\]/ { :l /^id_str[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-
-sudo mount -o remount,rw /
-
-# Create the configuration file
-cat > "$WPA_FILE" << EOL
-ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
-update_config=1
-ap_scan=1
-fast_reauth=1
-country=US
-
-network={
-        ssid="${m11}"
-        psk="${m12}"
-        id_str="${m14}"
-        priority=${m13}
-        scan_ssid=0
-}
-
-network={
-        ssid="${m21}"
-        psk="${m22}"
-        id_str="${m24}"
-        priority=${m23}
-        scan_ssid=0
-}
-
-network={
-        ssid="${m31}"
-        psk="${m32}"
-        id_str="${m34}"
-        priority=${m33}
-        scan_ssid=0
-}
-
-network={
-        ssid="${m41}"
-        psk="${m42}"
-        id_str="${m44}"
-        priority=${m43}
-        scan_ssid=0
-}
-
-network={
-        ssid="${m51}"
-        psk="${m52}"
-        id_str="${m54}"
-        priority=${m53}
-        scan_ssid=0
-}
-
-EOL
-
-status=$?
-if [ $status -eq 0 ]; then
-	echo "Supplicant file was created!"
-else
-	echo "Supplicant file was not created!"
+if [ ! -r "$INI" ]; then
+    echo "Supplicant file was not created! ($INI not found)"
+    exit 1
 fi
 
+# get_val SECTION KEY -> value of KEY inside [SECTION] only
+get_val() {
+    awk -v sec="[$1]" -v key="$2" '
+        { sub(/\r$/, "") }
+        /^[ \t]*\[/ { s = $0; gsub(/[ \t]/, "", s); insec = (s == sec); next }
+        insec && $0 ~ "^[ \t]*" key "[ \t]*=" {
+            sub(/^[^=]*=[ \t]*/, ""); print; exit
+        }' "$INI"
+}
 
-#sudo mount -o remount,ro /
-sleep 5s
+# Remember whether / was read-only so we can put it back
+was_ro=0
+awk '$2 == "/" { print $4 }' /proc/mounts | grep -qE '(^|,)ro(,|$)' && was_ro=1
+mount -o remount,rw /
 
+count=0
+{
+    printf '%s\n' \
+        "ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev" \
+        "update_config=1" \
+        "ap_scan=1" \
+        "fast_reauth=1" \
+        "country=US" \
+        ""
 
-#sudo sudo wpa_cli -i wlan0 reconfigure
+    for n in 0 1 2 3 4; do
+        ssid=$(get_val "Profile$n" ssid)
+        [ -z "$ssid" ] && continue
+
+        psk=$(get_val "Profile$n" password)
+        prio=$(get_val "Profile$n" priority)
+        idstr=$(get_val "Profile$n" id_str)
+
+        # priority must be a number
+        case "$prio" in ''|*[!0-9]*) prio=0 ;; esac
+
+        # Validate the password length
+        if [ -n "$psk" ]; then
+            len=${#psk}
+            if [ "$len" -eq 64 ] && ! printf '%s' "$psk" | grep -q '[^0-9A-Fa-f]'; then
+                psk_line="psk=$psk"                  # 64-hex raw key, no quotes
+            elif [ "$len" -ge 8 ] && [ "$len" -le 63 ]; then
+                psk_line="psk=\"$psk\""
+            else
+                echo "Profile$n ($ssid): password must be 8-63 chars - skipped" >&2
+                continue
+            fi
+        else
+            psk_line="key_mgmt=NONE"                 # open network
+        fi
+
+        printf 'network={\n'
+        printf '        ssid="%s"\n' "$ssid"
+        printf '        %s\n' "$psk_line"
+        [ -n "$idstr" ] && printf '        id_str="%s"\n' "$idstr"
+        printf '        priority=%s\n' "$prio"
+        printf '        scan_ssid=0\n'
+        printf '}\n\n'
+        count=$((count + 1))
+    done
+} > "$TMP_FILE"
+
+if [ "$count" -gt 0 ] && [ -s "$TMP_FILE" ]; then
+    [ -f "$WPA_FILE" ] && cp -p "$WPA_FILE" "${WPA_FILE}.bak"
+    chmod 600 "$TMP_FILE"
+    mv -f "$TMP_FILE" "$WPA_FILE"
+    sync
+    echo "Supplicant file was created!"
+    status=0
+else
+    rm -f "$TMP_FILE"
+    echo "Supplicant file was not created! (no valid profiles - existing file kept)"
+    status=1
+fi
+
+[ "$was_ro" -eq 1 ] && mount -o remount,ro /
+
+# Uncomment to apply without a reboot:
+# wpa_cli -i wlan0 reconfigure >/dev/null 2>&1
+
+exit $status
