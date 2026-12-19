@@ -4,6 +4,10 @@
 #						#
 #						#
 #  VE3RD 			2025-01-14	#
+#  VE3RD  one line of output (NXDN, D-Star)	#
+#         			2026-12-19	#
+#  VE3RD  answers only after DMR		#
+#         			2026-12-19	#
 #################################################
 set -o errexit
 
@@ -20,6 +24,10 @@ if [ -n "$(ls -A /var/log/pi-star/MM* 2>/dev/null)" ]; then
 	echo "NA|NA|NA"
 	exit ;;
   esac
+
+# Answer only when DMR was the last mode. After D-Star, YSF, P25, NXDN or M17
+# say nothing: the mode page has already set MMDVM.t105.
+  [ "$nMode" = "DMR" ] || exit 0
 
 #echo "Mode = $nMode"
   
@@ -66,14 +74,15 @@ if [ -n "$(ls -A /var/log/pi-star/MM* 2>/dev/null)" ]; then
 	
 
      elif [ "$nMode" = "NXDN" ]; then
-		echo "Mode=NXDN"
+#		echo "Mode=NXDN"
 		tg=$(sed -nr "/^\[Network\]/ { :l /^Static[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" /etc/nxdngateway)
-		echo "tg-$tg"
+#		echo "tg-$tg"
 		server=$(grep "$tg" /usr/local/etc/NXDNHosts.txt |  tr '\t' ' ' | cut -d " " -f2 | cut -d "." -f1 | tr '[:lower:]' '[:upper:]')
 		result=$(echo "NXDN $tg")
      elif [ "$nMode" = "D-Star" ]; then
-		echo "D-Star"
+		result="D-Star"
       fi
+# one line only: the screen puts this answer in result09
 
 	echo "$result"
 
