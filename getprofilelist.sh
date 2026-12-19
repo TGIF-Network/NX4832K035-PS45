@@ -1,27 +1,26 @@
 #!/bin/sh
 ############################################################
-#  Get  Profile from profiles.txt                          #
-#  Returns a multi string | Separated                      #
-#                                                          #
+#  Get the Name of Profiles 0..10 from profiles.ini        #
+#  Returns a multi string | Separated (11 fields)          #
 #                                                          #
 #  VE3RD                                     2019-11-17    #
+#  rewritten for Pi-Star 4 and 5             2026-12-17    #
 ############################################################
-set -o errexit
 dirn=/home/pi-star/TGIFSpot/profiles/profiles.ini
+key=Name
 
-		m0=$(sed -nr "/^\[Profile 0\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m1=$(sed -nr "/^\[Profile 1\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m2=$(sed -nr "/^\[Profile 2\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m3=$(sed -nr "/^\[Profile 3\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m4=$(sed -nr "/^\[Profile 4\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m5=$(sed -nr "/^\[Profile 5\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m6=$(sed -nr "/^\[Profile 6\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m7=$(sed -nr "/^\[Profile 7\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m8=$(sed -nr "/^\[Profile 8\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m9=$(sed -nr "/^\[Profile 9\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-		m10=$(sed -nr "/^\[Profile 10\]/ { :l /^Name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" $dirn)
-
-
-               	mt="$m0|$m1|$m2|$m3|$m4|$m5|$m6|$m7|$m8|$m9|$m10"
-		echo "$mt"
-
+[ -r "$dirn" ] || { echo "||||||||||"; exit 0; }
+awk -v k="$key" '
+    { sub(/\r$/, "") }
+    /^\[/ { p = -1; h = $0; sub(/[ \t]+$/, "", h)
+            if (h ~ /^\[Profile [0-9]+\]$/) { p = h; gsub(/[^0-9]/, "", p); p += 0 }
+            next }
+    p >= 0 && p <= 10 && !(p in v) {
+        i = index($0, "="); if (i == 0) next
+        n = substr($0, 1, i - 1); gsub(/^[ \t]+|[ \t]+$/, "", n)
+        if (n != k) next
+        x = substr($0, i + 1); gsub(/^[ \t]+|[ \t]+$/, "", x); gsub(/"/, "", x)
+        v[p] = x
+    }
+    END { s = v[0]; for (j = 1; j <= 10; j++) s = s "|" v[j]; print s }
+' "$dirn"
