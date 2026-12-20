@@ -4,6 +4,9 @@
 #  Stable Version for 10-sec Timer Execution
 #################################################
 
+# ID database (same columns on both): Pi-Star 5 /home/nextion-screen/user.csv, Pi-Star 4 /usr/local/etc/stripped2.csv   2026-12-20
+IDDB=/usr/local/etc/stripped2.csv
+[ -r /home/nextion-screen/user.csv ] && IDDB=/home/nextion-screen/user.csv
 p="$1"
 [ -z "$p" ] && p=0
 
@@ -43,7 +46,7 @@ do
     dt=$(echo "$line" | awk '{print $2}')
     dtm="$dt $tm"
 
-    dataline=$(grep -m1 "^.*,${call}," /home/pi-star/TGIFSpot/stripped2.csv 2>/dev/null)
+    dataline=$(grep -m1 "^.*,${call}," "$IDDB" 2>/dev/null)
 
     name="NoName"
     prov="NA"

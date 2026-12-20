@@ -5,6 +5,9 @@
 #						#
 #  VE3RD 			2025-03-11	#
 #################################################
+# ID database (same columns on both): Pi-Star 5 /home/nextion-screen/user.csv, Pi-Star 4 /usr/local/etc/stripped.csv   2026-12-20
+IDDB=/usr/local/etc/stripped.csv
+[ -r /home/nextion-screen/user.csv ] && IDDB=/home/nextion-screen/user.csv
 set -o errexit
 sudo mount -o remount,rw /
 
@@ -51,7 +54,7 @@ domode3()
 {
 
 	echo "Add Call: $call" >> /home/pi-star/lh2_start.txt
-	dataline=$(sudo sed -n "/$call/p" /home/pi-star/TGIFSpot/stripped.csv)
+	dataline=$(sudo sed -n "/$call/p" "$IDDB")
        	did=$(echo "$dataline" | cut -d',' -f1 | head -1)
         n1=$(echo "$dataline" | cut -d',' -f3 | head -1)
         n2=$(echo "$dataline" | cut -d',' -f4 | head -1)
