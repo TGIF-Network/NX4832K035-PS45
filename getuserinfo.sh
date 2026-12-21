@@ -6,6 +6,7 @@
 #    Pi-Star 4: /usr/local/etc/stripped.csv                        #
 #  VE3RD/PHIL and VE3RD-7 are looked up as VE3RD (any case).       #
 #  Only the ID or callsign column is matched, exactly.             #
+#  Commas/spaces around the argument (,VE3RD,) are ignored.        #
 #                                                                  #
 #  fields: 1 id  2 call  3 first name  4 last name                 #
 #          5 city  6 state  7 country                              #
@@ -28,7 +29,9 @@ if [ -z "$dirn" ]; then
     exit 0
 fi
 
-key=$(printf '%s' "$1" | cut -d "/" -f 1 | cut -d "-" -f 1 | tr '[:lower:]' '[:upper:]')
+# ",VE3RD," (older screen pages) is accepted too: commas, spaces, CR dropped
+key=$(printf '%s' "$1" | tr -d ', \r' | cut -d "/" -f 1 | cut -d "-" -f 1 | tr '[:lower:]' '[:upper:]')
+[ -z "$key" ] && { echo "Not Found"; exit 0; }
 
 mt=$(awk -F, -v k="$key" '$1 == k || toupper($2) == k { print; exit }' "$dirn" | tr -d '\r')
 if [ -z "$mt" ]; then
